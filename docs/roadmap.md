@@ -27,6 +27,10 @@ S5 中各服务可以在 S2 后独立开发，但不能绕过对应的数据安�
 
 已实现独立 `CurvineWorkerExpansion` 的 worker-only 路径：固定源对象/配置/镜像/目标节点身份，保留 Helm 所有权，创建独立 Worker 与不可变配置快照；增加 NVMe/磁盘归属检查、并发扩容预约、导入运行契约及离线计划/显式验收工具。详见 [接入契约](existing-worker-expansion.md)。首期仅支持单 Master、单现有 Worker 的 1→2 扩容，尚未在 sample dev 执行；跨节点 FUSE/I/O 与现场恢复验收仍未完成，不把本地 UT/envtest 当作部署成功。
 
+### Worker 滚动升级编排
+
+已增加独立 `CurvineUpgrade` API、持久化批次与动作记录、不可用预算、身份/时效检查及缓存恢复稳定窗口。当前只接入 Unsupported 适配器，不具备真实升级执行能力；Curvine 维护与副本证明、Helm/常规 reconcile 所有权协调、实际磁盘与 FUSE 恢复验收仍为前置条件。详见[升级契约](worker-upgrades.md)。
+
 ## S0 验收清单
 
 - [x] 独立 Go 模块、CLI、构建命令与 CI 检查入口。

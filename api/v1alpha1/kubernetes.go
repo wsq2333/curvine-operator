@@ -9,7 +9,7 @@ import (
 var GroupVersion = schema.GroupVersion{Group: "storage.curvine.io", Version: "v1alpha1"}
 
 var SchemeBuilder = runtime.NewSchemeBuilder(func(scheme *runtime.Scheme) error {
-	scheme.AddKnownTypes(GroupVersion, &CurvineCluster{}, &CurvineClusterList{}, &CurvineWorkerExpansion{}, &CurvineWorkerExpansionList{})
+	scheme.AddKnownTypes(GroupVersion, &CurvineCluster{}, &CurvineClusterList{}, &CurvineWorkerExpansion{}, &CurvineWorkerExpansionList{}, &CurvineUpgrade{}, &CurvineUpgradeList{})
 	metav1.AddToGroupVersion(scheme, GroupVersion)
 	return nil
 })

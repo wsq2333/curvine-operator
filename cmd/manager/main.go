@@ -47,6 +47,7 @@ func run() error {
 	contract := flag.String("workload-contract", "", "opt in to workload management using "+workload.Contract+" or "+v054.Contract+"; empty observes only")
 	observerContract := flag.String("observer-contract", "", "application observer contract; the v0.5.4-alpha workload contract selects its observer automatically")
 	maxAge := flag.Duration("max-observation-age", 90*time.Second, "maximum accepted sample age")
+	workerUpgrades := flag.Bool("enable-worker-upgrades", false, "observe Worker upgrade requests; current runtime reports Unsupported without mutations")
 	existingExpansion := flag.Bool("enable-existing-expansion", false, "opt in to retained worker-only expansion of pinned existing read-cache deployments")
 	opts := zap.Options{Development: false}
 	opts.BindFlags(flag.CommandLine)
@@ -102,6 +103,11 @@ func run() error {
 	}
 	if err := reconciler.SetupWithManager(mgr); err != nil {
 		return err
+	}
+	if *workerUpgrades {
+		if err := (&controller.UpgradeReconciler{Client: mgr.GetClient(), APIReader: mgr.GetAPIReader()}).SetupWithManager(mgr); err != nil {
+			return err
+		}
 	}
 	if *existingExpansion {
 		expansion := &controller.WorkerExpansionReconciler{Client: mgr.GetClient(), APIReader: mgr.GetAPIReader(), Observer: v054.New(nil), PollInterval: *poll}

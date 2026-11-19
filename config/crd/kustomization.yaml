@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - bases/storage.curvine.io_curvineclusters.yaml
   - bases/storage.curvine.io_curvineworkerexpansions.yaml
+  - bases/storage.curvine.io_curvineupgrades.yaml

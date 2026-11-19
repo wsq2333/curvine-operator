@@ -63,6 +63,32 @@ Implementation and acceptance:
 
 Node provisioning and disk preparation are infrastructure prerequisites. This target does not include automatic replica selection, cache rebalancing, scale-in or Master membership changes; write-cache safety gates remain unchanged.
 
+### Planned: automatic rebalancing after Worker expansion
+
+**Design only; not implemented or validated on the live cluster.** Worker registration proves added capacity, not redistribution of existing blocks or read traffic. The first target is read-cache scale-out; other cluster types require their own data-safety contracts. Rebalancing is a separate follow-up to the expansion milestone above.
+
+**Curvine work — placement, data movement and correctness:**
+
+- [ ] Expose a versioned, persistent rebalance job API with idempotent submission, status, pause/cancel, eligible Workers, path/tier scope and bandwidth/concurrency limits. Verify capabilities against the deployed image; do not infer them from newer source code.
+- [ ] Add destination-aware copying of finalized, eligible blocks, reusing replication machinery where supported. Replica repair alone does not redistribute blocks that already meet their replica count.
+- [ ] For capacity balancing, implement destination reservation → copy → integrity verification → publication of the new block location → safe source retirement. Preserve required replicas and active-reader/client-location safety; never delete the source before verifying the destination.
+- [ ] Coordinate with replica repair, eviction, TTL expiry, file deletion and Master/Worker recovery; prioritize repair and retain recoverable block-task state in Curvine.
+- [ ] For read-load balancing, support selective hot-block replication and verify client/FUSE replica selection. Extra copies must lead to measurable reads on the new Worker. Origin reload is an alternative only with verified object identity/version and destination placement.
+
+**Operator work — policy, orchestration and verification:**
+
+- [ ] Add opt-in rebalance policy/status in `api/v1alpha1`: objective, scope, limits, thresholds, cooldown, operation identity and progress. Keep capacity balance and read-load balance as separate objectives.
+- [ ] Add capability discovery and job adapters in `internal/curvine/<contract>`; report unsupported runtimes explicitly. Add policy decisions in a proposed `internal/rebalance` module.
+- [ ] Extend controller orchestration to `Scaling → Registered → Planning → Rebalancing → Verifying → Completed`. Submit one durable operation per expansion and resume observation after restart; keep Worker readiness separate from rebalance completion.
+- [ ] Pause on degraded health, serialize conflicting operations and enforce resource budgets. The Operator coordinates jobs; it does not copy disk files or own per-block metadata.
+- [ ] Add progress, moved-byte, failure, utilization-skew and per-Worker read metrics in `internal/telemetry`; verify continuous FUSE reads, integrity, actual new-Worker I/O, throttling and restart recovery in acceptance tests.
+
+Delivery order: define and validate the Curvine runtime contract → bounded copy-only hot-data placement with verified reads → safe source retirement for capacity balancing → automatic post-expansion triggering with thresholds and cooldowns. Automatic triggering remains disabled until the corresponding runtime and acceptance gates pass; existing write-cache safety gates remain unchanged.
+
+### Worker rolling upgrades
+
+The `CurvineUpgrade` API and persistent batch orchestration are implemented for unit/integration testing. **Real upgrades remain blocked:** the current runtime has no verified maintenance, replica-coverage or cache-recovery adapter. Worker readiness is separate from upgrade completion; Master/FUSE upgrades and automatic rollback are unsupported. See the [upgrade contract and remaining runtime work](docs/worker-upgrades.md).
+
 ## Project structure
 
 ```text
